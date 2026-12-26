@@ -1,4 +1,3 @@
-
 import { useState, useEffect, useMemo } from "react";
 
 import AIAssistant from "../components/AIAssistant";
@@ -24,13 +23,15 @@ export default function Home() {
     const [initialSeq, setInitialSeq] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
-const {
-    connectionStatus,
-    latestBall,
-    liveBalls,
-    commentaryUpdates,
-    chatMessages
-} = useLiveMatch("demo", initialSeq);
+
+    const {
+        connectionStatus,
+        latestBall,
+        liveBalls,
+        commentaryUpdates,
+        chatMessages
+    } = useLiveMatch("demo", initialSeq);
+
     // Fetch initial match data
     useEffect(() => {
 
@@ -50,6 +51,16 @@ const {
                     throw new Error("Demo match not found");
                 }
 
+                // Fetch current innings ball history
+                const ballHistory = await getMatchBalls(
+                    "demo",
+                    0,
+                    {
+                        matchNumber: demoMatch.matchNumber,
+                        innings: demoMatch.innings,
+                        through: demoMatch.seq
+                    }
+                );
 
                 const initialBalls = ballHistory.filter(
                     ball =>
@@ -64,6 +75,7 @@ const {
                     setBalls(initialBalls);
                     setInitialSeq(demoMatch.seq);
                     setError("");
+
                 }
 
             } catch (error) {
@@ -79,6 +91,7 @@ const {
                 if (active) {
                     setLoading(false);
                 }
+
             }
         };
 
@@ -91,84 +104,91 @@ const {
     }, []);
 
     // Update live scoreboard
-    
-useEffect(() => {
-    if (!latestBall) return;
+    useEffect(() => {
 
-    setMatch(previous => {
-        if (!previous || latestBall.seq <= previous.seq) {
-            return previous;
-        }
+        if (!latestBall) return;
 
-        const newMatch =
-            latestBall.matchNumber !== previous.matchNumber;
+        setMatch(previous => {
 
-        const innings = latestBall.innings;
+            if (!previous || latestBall.seq <= previous.seq) {
+                return previous;
+            }
 
-        const battingTeam =
-            latestBall.battingTeam ??
-            (innings === 1 ? previous.teamA : previous.teamB);
+            const newMatch =
+                latestBall.matchNumber !== previous.matchNumber;
 
-        const bowlingTeam =
-            latestBall.bowlingTeam ??
-            (innings === 1 ? previous.teamB : previous.teamA);
+            const innings = latestBall.innings;
 
-        const firstInningsRuns =
-            latestBall.firstInningsRuns ??
-            (newMatch
+            const battingTeam =
+                latestBall.battingTeam ??
+                (innings === 1
+                    ? previous.teamA
+                    : previous.teamB);
+
+            const bowlingTeam =
+                latestBall.bowlingTeam ??
+                (innings === 1
+                    ? previous.teamB
+                    : previous.teamA);
+
+            const firstInningsRuns =
+                latestBall.firstInningsRuns ??
+                (
+                    newMatch
+                        ? 0
+                        : previous.innings === 1 && innings === 2
+                            ? previous.runs
+                            : previous.firstInningsRuns || 0
+                );
+
+            const target =
+                latestBall.target ??
+                (innings === 2 ? firstInningsRuns + 1 : 0);
+
+            const totalOvers =
+                latestBall.totalOvers ?? previous.totalOvers;
+
+            const legalBalls = latestBall.legalBalls;
+
+            const overs =
+                `${Math.floor(legalBalls / 6)}.${legalBalls % 6}`;
+
+            const runRate = legalBalls === 0
                 ? 0
-                : previous.innings === 1 && innings === 2
-                    ? previous.runs
-                    : previous.firstInningsRuns || 0);
+                : Number(
+                    (latestBall.totalRuns * 6 / legalBalls).toFixed(2)
+                );
 
-        const target =
-            latestBall.target ??
-            (innings === 2 ? firstInningsRuns + 1 : 0);
+            const completed =
+                innings === 2 &&
+                (
+                    latestBall.totalRuns >= target ||
+                    latestBall.totalWickets >= 10 ||
+                    legalBalls >= totalOvers * 6
+                );
 
-        const totalOvers =
-            latestBall.totalOvers ?? previous.totalOvers;
+            return {
+                ...previous,
+                seq: latestBall.seq,
+                matchNumber: latestBall.matchNumber,
+                innings,
+                battingTeam,
+                bowlingTeam,
+                runs: latestBall.totalRuns,
+                wickets: latestBall.totalWickets,
+                legalBalls,
+                totalOvers,
+                overs,
+                runRate,
+                firstInningsRuns,
+                target,
+                status: latestBall.status ??
+                    (completed ? "completed" : "live")
+            };
 
-        const legalBalls = latestBall.legalBalls;
+        });
 
-        const overs =
-            `${Math.floor(legalBalls / 6)}.${legalBalls % 6}`;
-
-        const runRate = legalBalls === 0
-            ? 0
-            : Number(
-                (latestBall.totalRuns * 6 / legalBalls).toFixed(2)
-            );
-
-        const completed =
-            innings === 2 &&
-            (
-                latestBall.totalRuns >= target ||
-                latestBall.totalWickets >= 10 ||
-                legalBalls >= totalOvers * 6
-            );
-
-        return {
-            ...previous,
-            seq: latestBall.seq,
-            matchNumber: latestBall.matchNumber,
-            innings,
-            battingTeam,
-            bowlingTeam,
-            runs: latestBall.totalRuns,
-            wickets: latestBall.totalWickets,
-            legalBalls,
-            totalOvers,
-            overs,
-            runRate,
-            firstInningsRuns,
-            target,
-            status: latestBall.status ??
-                (completed ? "completed" : "live")
-        };
-    });
-
-}, [latestBall]);
-
+    }, [latestBall]);
 
     // Merge initial balls, live balls and AI commentary
     const currentBalls = useMemo(() => {
@@ -190,7 +210,9 @@ useEffect(() => {
                         commentaryUpdates[ball.seq] ??
                         ball.commentary
                 });
+
             }
+
         });
 
         return Array.from(merged.values()).sort(
@@ -199,30 +221,45 @@ useEffect(() => {
 
     }, [balls, liveBalls, match, commentaryUpdates]);
 
+    // Loading screen
     if (loading) {
+
         return (
             <div className="match-loading">
+
                 <div className="loading-spinner"></div>
+
                 <h2>Loading Live Match...</h2>
+
                 <p>Fetching match data from the server</p>
+
             </div>
         );
+
     }
 
+    // Error screen
     if (error) {
+
         return (
             <div className="match-error">
+
                 <h2>Unable to Load Match</h2>
+
                 <p>{error}</p>
 
                 <button onClick={() => window.location.reload()}>
                     Try Again
                 </button>
+
             </div>
         );
+
     }
 
+    // Main dashboard
     return (
+
         <div className="home-page">
 
             <div className={`connection-status ${connectionStatus}`}>
@@ -251,21 +288,21 @@ useEffect(() => {
 
                 <div className="dashboard-sidebar">
 
-    <Prediction
-    match={match}
-    balls={currentBalls}
-    connectionStatus={connectionStatus}
-/>
+                    <Prediction
+                        match={match}
+                        balls={currentBalls}
+                        connectionStatus={connectionStatus}
+                    />
 
-    <LiveChat
-        matchId="demo"
-        liveMessages={chatMessages}
-        connectionStatus={connectionStatus}
-    />
+                    <LiveChat
+                        matchId="demo"
+                        liveMessages={chatMessages}
+                        connectionStatus={connectionStatus}
+                    />
 
-    <AIAssistant />
+                    <AIAssistant />
 
-</div>
+                </div>
 
             </div>
 
@@ -284,5 +321,6 @@ useEffect(() => {
             </footer>
 
         </div>
+
     );
 }
