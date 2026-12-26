@@ -711,6 +711,50 @@ https://krikbuzz-live-roan-nine.vercel.app
 - Horizontal backend scaling.
 - Push notifications for important match events.
 
+
+## AI Usage Log
+
+AI tools were used during the development of Krikbuzz Live.
+
+### Development Assistance
+
+| AI Tool | Usage |
+|---|---|
+| ChatGPT | Understanding and planning the problem requirements |
+| ChatGPT | System architecture and project structure guidance |
+| ChatGPT | Generating and explaining frontend and backend code |
+| ChatGPT | Debugging authentication, database and WebSocket issues |
+| ChatGPT | Integration test generation and troubleshooting |
+| ChatGPT | Deployment guidance for Render and Vercel |
+| ChatGPT | README and architecture documentation assistance |
+
+### Application AI Integration
+
+| AI Provider | Feature |
+|---|---|
+| Google Gemini | Ball-by-ball commentary |
+| Google Gemini | Match-specific question answering |
+| Google Gemini | Fan chat moderation |
+
+### Developer Involvement
+
+The developer configured the development environment,
+created and integrated project files, configured MongoDB,
+tested application features, investigated errors and
+deployed the application.
+
+AI-generated code and recommendations were used as
+development assistance.
+
+### Validation and Limitations
+
+- Application functionality was checked through local
+  and production testing.
+- AI responses are designed to use stored match information.
+- Fallback responses are supported when Gemini is unavailable.
+- Active Gemini usage in production requires further verification.
+- API keys and other secrets are managed using environment variables.
+
 ## Author
 
 **Naveen Kumar Reddy**
