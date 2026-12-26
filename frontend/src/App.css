@@ -1,0 +1,197 @@
+
+.navbar {
+    background: #111827;
+    border-bottom: 1px solid #263244;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.nav-container {
+    max-width: 1400px;
+    margin: auto;
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 24px;
+    font-weight: 800;
+    color: #ffffff;
+}
+
+.brand svg,
+.brand-live {
+    color: #22c55e;
+}
+
+.nav-links,
+.nav-auth {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.nav-links a,
+.nav-auth a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.nav-links a {
+    color: #94a3b8;
+    padding: 10px;
+    transition: 0.2s;
+}
+
+.nav-links a:hover,
+.nav-links a.active {
+    color: #22c55e;
+}
+
+.login-btn {
+    padding: 10px 16px;
+    border: 1px solid #334155;
+    border-radius: 8px;
+}
+
+.signup-btn {
+    padding: 10px 16px;
+    background: #22c55e;
+    color: #052e16;
+    border-radius: 8px;
+}
+
+.signup-btn:hover {
+    background: #16a34a;
+}
+
+.main-container {
+    max-width: 1400px;
+    margin: auto;
+    padding: 30px 24px;
+}
+
+@media (max-width: 768px) {
+    .nav-container {
+        flex-wrap: wrap;
+        gap: 14px;
+        padding: 14px;
+    }
+
+    .brand {
+        font-size: 21px;
+    }
+
+    .nav-links {
+        order: 3;
+        width: 100%;
+        justify-content: center;
+    }
+
+    .nav-auth {
+        gap: 8px;
+    }
+
+    .nav-auth a {
+        padding: 8px 10px;
+        font-size: 12px;
+    }
+
+    .nav-auth svg {
+        display: none;
+    }
+
+    .main-container {
+        padding: 20px 14px;
+    }
+}
+
+.nav-user {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #22c55e;
+    font-size: 14px;
+    font-weight: 600;
+    min-width: 0;
+}
+
+.nav-user svg {
+    flex-shrink: 0;
+}
+
+.nav-user span {
+    max-width: 130px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.logout-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border: 1px solid rgba(239, 68, 68, 0.4);
+    background: rgba(239, 68, 68, 0.08);
+    color: #f87171;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.logout-btn:hover {
+    background: rgba(239, 68, 68, 0.18);
+    border-color: #ef4444;
+}
+
+.nav-loading {
+    font-size: 13px;
+    color: #94a3b8;
+}
+
+@media (max-width: 768px) {
+    .nav-container {
+        flex-wrap: wrap;
+    }
+
+    .nav-auth {
+        flex-wrap: wrap;
+        min-width: 0;
+    }
+
+    .nav-user {
+        font-size: 12px;
+    }
+
+    .nav-user span {
+        max-width: 80px;
+    }
+
+    .logout-btn {
+        padding: 8px 12px;
+        font-size: 12px;
+    }
+
+    .logout-btn svg {
+        display: none;
+    }
+
+    .nav-links {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+}
